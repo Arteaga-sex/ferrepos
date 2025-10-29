@@ -1,0 +1,326 @@
+{% extends 'pos/vendedor_base.html' %}
+
+{% block title %}Punto de Venta{% endblock %}
+
+{% block main_content %}
+<div class="row">
+
+    <div class="col-md-8">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0" aria-label="Carrito de Venta">Carrito de Venta</h4>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th scope="col" style="width: 35%;">Producto</th>
+                                <th scope="col" style="width: 10%;" class="text-center">Stock</th>
+                                <th scope="col" style="width: 15%;" class="text-center">Cant.</th>
+                                <th scope="col" style="width: 15%;" class="text-end">Precio Unitario</th>
+                                <th scope="col" style="width: 15%;" class="text-end">Subtotal</th>
+                                <th scope="col" style="width: 10%;"></th> {# Nueva cabecera vacía para acciones #}
+                            </tr>
+                        </thead>
+                        <tbody id="cart-items" aria-live="polite" aria-atomic="true">
+                            <tr id="empty-cart-row" class="text-center text-muted">
+                                 <td colspan="6" class="py-5">
+                                    <i class="bi bi-cart-x me-2"></i> No hay productos en el carrito. Ingrese un producto para comenzar.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">Buscar Producto</h4>
+            </div>
+            <div class="card-body">
+                <input type="text"
+                    id="sku-input"
+                    class="form-control form-control-lg" name="sku"
+                    placeholder="Ingresar SKU o Nombre"
+                    aria-label="Buscar producto por SKU o Nombre"
+                    autofocus
+
+                    {# --- HTMX CONFIGURACIÓN --- #}
+                    hx-post="{% url 'add_product' %}"
+                    hx-target="#cart-items"
+                    hx-swap="innerHTML"
+
+                    hx-trigger="keyup[keyCode==13]"
+                    hx-on::after-request="this.value = ''"
+
+                    hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+            </div>
+        </div>
+
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0">Asociar Cliente</h4>
+            </div>
+            <div class="card-body">
+                <input class="form-control"
+                       name="customer_search"
+                       placeholder="Buscar por nombre..."
+
+                       hx-post="{% url 'search_customers' %}"
+                       hx-trigger="keyup changed delay:300ms"
+                       hx-target="#customer-results"
+
+                       {# --- AÑADIDO: Limpia el input después de seleccionar un cliente (gracias a OOB) --- #}
+                       hx-on::after-request="this.value = ''"
+
+                       hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+
+                <div id="customer-results"></div>
+
+                <div id="selected-customer" class="mt-3">
+                    <strong>Cliente:</strong> Público General
+                </div>
+            </div>
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0">Finalizar Venta</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{% url 'checkout' %}">
+                    {% csrf_token %}
+
+                    <h2 class="text-end mb-3">Total: $<span id="cart-total" class="fw-bold">0.00</span></h2>
+
+                    <input type="hidden" name="customer_id" id="customer-id-input" value="">
+                    {# Campo oculto para la moneda recibida #}
+                    <input type="hidden" name="received_currency" id="received-currency-input" value="LOCAL">
+
+                    <div class="mb-3">
+                        <label for="payment_method" class="form-label fw-bold">Método de Pago:</label>
+                        <select name="payment_method" id="payment_method" class="form-select form-select-lg">
+                            <option value="cash">💵 Efectivo</option>
+                            <option value="card">💳 Tarjeta</option>
+                        </select>
+                    </div>
+
+                    <div id="cash-payment-fields">
+                        <div class="mb-3">
+                            <label for="cash-received" class="form-label fw-bold">Efectivo Recibido:</label>
+                            <div class="input-group">
+                                <input type="number" id="cash-received" name="cash_received" class="form-control form-control-lg" step="0.01" placeholder="Monto que entrega el cliente" value="0.00">
+                                <select id="received-currency" class="form-select" style="max-width: 100px;">
+                                    <option value="LOCAL">Local ($)</option>
+                                    <option value="USD">USD ($)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="change-due" class="form-label fw-bold">Cambio a Devolver:</label>
+                            {# Campo Corregido: removido 'disabled' #}
+                            <input type="text" id="change-due" class="form-control form-control-lg" readonly value="$0.00">
+                        </div>
+                    </div>
+
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg py-3" aria-label="Confirmar y Finalizar Venta">
+                            <i class="bi bi-check-circle me-2"></i> Finalizar Venta
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1. Inicializa el foco en el campo de búsqueda al cargar la página
+    document.addEventListener('DOMContentLoaded', (event) => {
+        document.getElementById('sku-input').focus();
+    });
+</script>
+
+<script>
+    // === PASAR LA TASA DE CAMBIO DE DJANGO A JS ===
+    // Aseguramos que el valor se parsee correctamente y usamos 1 como fallback
+    const usdRate = parseFloat("{{ usd_rate|default:'1' }}".replace(",", ".")) || 1;
+
+    // Referencias a los elementos
+    const paymentMethodSelect = document.getElementById('payment_method');
+    const cashPaymentFields = document.getElementById('cash-payment-fields');
+    const cashReceivedInput = document.getElementById('cash-received');
+    const changeDueInput = document.getElementById('change-due');
+    const checkoutForm = document.querySelector('form[action="{% url 'checkout' %}"]');
+    const cartTotalSpan = document.getElementById('cart-total');
+
+    // Nuevas referencias para la divisa
+    const receivedCurrencySelect = document.getElementById('received-currency');
+    const receivedCurrencyInput = document.getElementById('received-currency-input');
+
+
+    // --- FUNCIÓN PARA ACTUALIZAR EL TOTAL ---
+    function updateCartTotal() {
+        let total = 0;
+        // Seleccionamos todas las filas dentro del tbody con el ID 'cart-items'
+        const cartRows = document.querySelectorAll('#cart-items tr');
+
+        cartRows.forEach(row => {
+            // Saltamos la fila que indica que el carrito está vacío, si existe
+            if (row.id === 'empty-cart-row') return;
+
+            // La quinta celda (índice 4) es el subtotal
+            const subtotalCell = row.cells[4];
+            if (subtotalCell) {
+                // Limpiamos el texto (ej: "$10.50") para obtener solo el número
+                // La regex [\$,] remueve tanto el signo de dólar como cualquier coma (,)
+                const subtotalValue = subtotalCell.textContent.replace(/[\$,]/g, '').trim();
+                const subtotal = parseFloat(subtotalValue);
+                if (!isNaN(subtotal)) {
+                    total += subtotal;
+                }
+            }
+        });
+
+        // 1. Actualizamos el span del total
+        cartTotalSpan.textContent = total.toFixed(2);
+
+        // 2. Y recalculamos el cambio/inicializamos campos de pago
+        toggleCashFields(); // Llama a toggleCashFields para reajustar cashReceived
+    }
+
+    // --- FUNCIÓN PARA MOSTRAR/OCULTAR CAMPOS DE EFECTIVO Y AJUSTAR INPUT ---
+    function toggleCashFields() {
+        const isCash = paymentMethodSelect.value === 'cash';
+        cashPaymentFields.style.display = isCash ? 'block' : 'none';
+
+        if (isCash) {
+            // Inicializa cashReceived con el nuevo total al cambiar a efectivo o al actualizar el total
+            const total = parseFloat(cartTotalSpan.textContent) || 0;
+            if (total > 0) {
+                // Solo sugerimos el total si es mayor que cero
+                cashReceivedInput.value = total.toFixed(2);
+                receivedCurrencySelect.value = 'LOCAL'; // Aseguramos que se inicialice en LOCAL
+            } else {
+                 // Si el total es 0, limpiamos el campo de recibido
+                 cashReceivedInput.value = '0.00';
+            }
+        }
+
+        // Siempre calculamos el cambio (importante para refrescar estilos)
+        calculateChange();
+    }
+
+    // --- FUNCIÓN DE CONVERSIÓN Y CÁLCULO DE CAMBIO (CORE DEL REQUERIMIENTO) ---
+    function calculateChange() {
+        const total = parseFloat(cartTotalSpan.textContent) || 0;
+        let received = parseFloat(cashReceivedInput.value) || 0;
+        const currency = receivedCurrencySelect.value;
+
+        let receivedInLocal = received; // Por defecto es igual si es moneda local
+
+        // LA CONVERSIÓN: Dólares a Moneda Local
+        if (currency === 'USD') {
+            receivedInLocal = received * usdRate; // Convertimos los dólares a la moneda local
+        }
+
+        const change = receivedInLocal - total;
+
+        // Estilo visual (limpiamos antes de añadir)
+        changeDueInput.classList.remove('is-valid', 'is-invalid');
+
+        if (total <= 0) {
+            // Si el carrito está vacío, no mostramos estado de validación
+            changeDueInput.value = '$0.00';
+        }
+        else if (change >= -0.001) { // Pequeña tolerancia para errores de coma flotante
+            // Suficiente o exacto
+            changeDueInput.value = '$' + change.toFixed(2);
+            changeDueInput.classList.add('is-valid');
+        } else {
+            // Falta dinero
+            changeDueInput.value = 'Faltan: $' + Math.abs(change).toFixed(2);
+            changeDueInput.classList.add('is-invalid');
+        }
+    }
+
+    // --- FUNCIÓN DE SINCRONIZACIÓN DE MONEDA ---
+    function updateCurrencyInput() {
+        // Sincroniza el valor del select con el campo oculto que se envía al servidor
+        receivedCurrencyInput.value = receivedCurrencySelect.value;
+        // Recalcula el cambio por si se ingresó un valor y luego se cambió la moneda
+        calculateChange();
+    }
+
+
+    // La validación del formulario al hacer submit
+    checkoutForm.addEventListener('submit', function(event) {
+        const total = parseFloat(cartTotalSpan.textContent) || 0;
+
+        // 1. Verificar si hay productos
+        if (total <= 0) {
+            event.preventDefault();
+            console.error('Error: No hay productos en el carrito. Agregue un producto para continuar.');
+            // Aquí se debería mostrar un modal de error al usuario
+            return;
+        }
+
+        // 2. Si es pago en efectivo, verificar que se haya cubierto el total
+        if (paymentMethodSelect.value === 'cash') {
+            const received = parseFloat(cashReceivedInput.value) || 0;
+            const currency = receivedCurrencySelect.value;
+
+            // Calculamos el valor recibido en moneda local para la validación
+            let receivedInLocal = received;
+            if (currency === 'USD') {
+                receivedInLocal = received * usdRate;
+            }
+
+            // Usamos una pequeña tolerancia
+            if (receivedInLocal < total - 0.01) {
+                event.preventDefault();
+                console.error('Error: El efectivo recibido (tras conversión) es menor que el total de la venta.');
+                // Aquí se debería mostrar un modal de error al usuario
+                cashReceivedInput.focus();
+                return;
+            }
+        }
+    });
+
+    // --- EVENTOS ---
+    document.addEventListener('DOMContentLoaded', () => {
+        // Inicializamos los campos y calculamos el total inicial (por si se cargaron productos)
+        updateCartTotal();
+    });
+
+    paymentMethodSelect.addEventListener('change', toggleCashFields);
+    cashReceivedInput.addEventListener('input', calculateChange);
+    receivedCurrencySelect.addEventListener('change', updateCurrencyInput);
+
+
+    // 1. Listener para recalcular el total del carrito después de un HTMX swap
+    document.body.addEventListener('htmx:afterSwap', function(evt) {
+        // Solo actuamos si el objetivo del swap fue la tabla del carrito.
+        if (evt.detail.target && evt.detail.target.id === 'cart-items') {
+            // Un ligero retraso para asegurar que el DOM ha procesado los cambios de HTMX
+            setTimeout(updateCartTotal, 50);
+        }
+    });
+
+    // 2. Listener para limpiar el input de búsqueda de clientes después de la selección
+    document.body.addEventListener('htmx:afterSwap', function(evt) {
+        // Si el evento fue para el div de cliente seleccionado...
+        if (evt.detail.target && evt.detail.target.id === 'selected-customer') {
+            // ...limpiamos el input de búsqueda.
+            const customerSearchInput = document.querySelector('[name="customer_search"]');
+            if (customerSearchInput) {
+                customerSearchInput.value = '';
+            }
+        }
+    });
+</script>
+{% endblock %}

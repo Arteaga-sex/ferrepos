@@ -1,0 +1,29 @@
+{% extends 'pos/vendedor_base.html' %}
+
+{% block title %}Abrir Caja - FerrePOS{% endblock %}
+
+{% block main_content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h3 class="mb-0">Abrir Turno de Caja</h3>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Debes especificar tu fondo de caja inicial antes de poder empezar a vender.</p>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_starting_balance" class="form-label">Fondo de Caja Inicial:</label>
+                        <input type="number" name="starting_balance" class="form-control form-control-lg" id="id_starting_balance" step="0.01" required autofocus>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">Abrir Caja</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

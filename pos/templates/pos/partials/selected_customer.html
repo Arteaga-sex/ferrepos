@@ -1,0 +1,10 @@
+{# pos/templates/pos/partials/selected_customer.html #}
+
+<div id="customer-results" hx-swap-oob="true"></div>
+
+<strong>Cliente:</strong> {{ customer.name }}
+{% if customer.tax_id %}
+    <small class="text-muted ms-2">({{ customer.tax_id }})</small>
+{% endif %}
+
+<input type="hidden" name="customer_id" id="customer-id-input" value="{{ customer.id }}">

@@ -1,0 +1,66 @@
+{% extends 'pos/vendedor_base.html' %}
+
+{% block main_content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header"><h3 class="mb-0">Procesar Pago con Tarjeta</h3></div>
+            <div class="card-body">
+                <h4 class="mb-2">Total a Pagar: <strong>${{ total_amount|floatformat:2 }}</strong></h4>
+                <p class="text-muted small">Límite de compra para esta tarjeta: ${{ limit|floatformat:2 }}</p>
+
+                <form method="post" action="{% url 'process_card_payment' %}">
+                    {% csrf_token %}
+
+                    <!-- Número de Tarjeta -->
+                    <div class="mb-3">
+                        <label for="card_number" class="form-label">Número de Tarjeta</label>
+                        <input type="text" id="card_number" class="form-control" placeholder="0000 0000 0000 0000" required>
+                    </div>
+
+                    <!-- Fila para Expiración y CVV -->
+                    <div class="row">
+                        <div class="col-md-7 mb-3">
+                            <label for="card_expiry" class="form-label">Fecha de Expiración</p>
+                            <input type="text" id="card_expiry" class="form-control" placeholder="MM/YY" required>
+                        </div>
+                        <div class="col-md-5 mb-3">
+                            <label for="card_cvv" class="form-label">CVV</label>
+                            <input type="text" id="card_cvv" class="form-control" placeholder="123" required>
+                        </div>
+                    </div>
+
+                    <div class="d-grid mt-3">
+                        <button type="submit" class="btn btn-success btn-lg">Pagar Ahora</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 1. Cargar la librería Cleave.js -->
+<script src="https://cdn.jsdelivr.net/npm/cleave.js@1.6.0/dist/cleave.min.js"></script>
+
+<!-- 2. Aplicar las máscaras a nuestros inputs -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Máscara para el número de tarjeta (formato 4-4-4-4)
+        new Cleave('#card_number', {
+            creditCard: true
+        });
+
+        // Máscara para la fecha de expiración (formato MM/YY)
+        new Cleave('#card_expiry', {
+            date: true,
+            datePattern: ['m', 'y']
+        });
+
+        // Máscara para el CVV (3 o 4 dígitos)
+        new Cleave('#card_cvv', {
+            numericOnly: true,
+            blocks: [4]
+        });
+    });
+</script>
+{% endblock %}

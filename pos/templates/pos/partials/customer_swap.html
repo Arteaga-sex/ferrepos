@@ -1,0 +1,9 @@
+{# pos/templates/pos/partials/customer_swap.html #}
+
+<!-- Fragmento 1: Actualiza el área del cliente seleccionado (el target principal) -->
+<strong>Cliente:</strong> {{ customer.name }}
+<input type="hidden" name="customer_id" value="{{ customer.id }}">
+
+
+<!-- Fragmento 2 (Out of Band): Limpia los resultados de la búsqueda -->
+<div id="customer-results" hx-swap-oob="true"></div>

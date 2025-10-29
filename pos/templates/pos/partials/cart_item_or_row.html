@@ -1,0 +1,36 @@
+{# pos/templates/pos/partials/cart_item_or_row.html #}
+
+{# Si debemos reemplazar, el target será el id de la fila y el swap será outerHTML #}
+<tr {% if should_replace %}
+        hx-target="#product-{{ product.sku }}"
+        hx-swap="outerHTML"
+    {% endif %}
+    id="product-{{ product.sku }}">
+
+    <td>{{ product.name }}</td>
+    <td>{{ product.stock }}</td>
+    <td>{{ quantity }}</td>
+    <td>${{ product.price }}</td>
+    <td>${{ subtotal|floatformat:2 }}</td>
+</tr>
+
+
+
+
+        <!-- ¡NUEVA COLUMNA CON EL BOTÓN DE ELIMINAR! -->
+        <td>
+            <button class="btn btn-danger btn-sm"
+                    hx-post="{% url 'remove_from_cart' item.product.sku %}"
+                    hx-target="#cart-items"
+                    hx-swap="innerHTML"
+                    hx-confirm="¿Estás seguro de que quieres eliminar este producto?">
+                &times; {# Esto es una 'X' elegante #}
+            </button>
+        </td>
+    </tr>
+{% empty %}
+    {# Añadimos una fila de "carrito vacío" si la lista está vacía #}
+    <tr>
+        <td colspan="6" class="text-center text-muted">No hay productos en el carrito.</td>
+    </tr>
+{% endfor %}

@@ -1,0 +1,58 @@
+{% extends 'pos/vendedor_base.html' %}
+{% load static %} <!-- ¡IMPORTANTE! Necesitas cargar la etiqueta 'static' -->
+
+{% block title %}Venta Exitosa{% endblock %}
+
+{% block main_content %}
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-6">
+            <div class="card text-center shadow-lg border-success" style="border-width: 3px;">
+                <div class="card-body p-5">
+                    <h1 class="text-success display-4 mb-3">
+                        <i class="fas fa-check-circle"></i> Venta Finalizada
+                    </h1>
+                    <p class="lead">La transacción ha sido registrada con éxito.</p>
+
+                    {% if sale %}
+                        <p class="h4 mt-4">Total: <span class="fw-bold text-dark">${{ sale.total_amount|floatformat:2 }}</span></p>
+                        <p class="text-muted">ID de Transacción: #{{ sale.id }}</p>
+                    {% endif %}
+
+                    <div class="mt-4">
+                        <a href="{% url 'pos_main' %}" class="btn btn-primary btn-lg">Nueva Venta</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LÓGICA DE CONFETI Y SONIDO -->
+
+    <!-- 1. Cargar la librería de confeti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+    <!-- 2. Añadir el elemento de audio -->
+    <!-- NOTA: Debes colocar un archivo cash-register.mp3 en static/sounds/ -->
+    <audio id="sale-sound" src="{% static 'sounds/cash-register.mp3' %}" preload="auto"></audio>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 3. Reproducir el sonido
+            const soundElement = document.getElementById('sale-sound');
+            if (soundElement) {
+                // Envuelve la reproducción en un try-catch para manejar errores de permisos del navegador
+                soundElement.play().catch(error => {
+                    console.warn("No se pudo reproducir el sonido automáticamente: ", error);
+                    // Los navegadores modernos a menudo bloquean la reproducción automática.
+                });
+            }
+
+            // 4. ¡Lanzar el confeti!
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+        });
+    </script>
+{% endblock %}

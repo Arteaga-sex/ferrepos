@@ -1,0 +1,10 @@
+{# pos/templates/pos/partials/cart_row.html #}
+
+{# Le damos a la fila un ID único basado en el SKU del producto #}
+<tr id="product-row-{{ product.sku }}">
+    <td>{{ product.name }}</td>
+    <td>{{ product.stock }}</td>
+    <td>{{ quantity }}</td>
+    <td>${{ product.price }}</td>
+    <td>${{ subtotal|floatformat:2 }}</td>
+</tr>

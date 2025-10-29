@@ -1,0 +1,85 @@
+{% extends 'pos/admin_base.html' %}
+
+{% block title %}Gestión de Personal{% endblock %}
+
+{% block main_content %}
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Gestión de Personal</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="{% url 'employee_add' %}" class="btn btn-sm btn-success">
+                <i class="fas fa-user-plus"></i> + Añadir Nuevo Vendedor
+            </a>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Nombre de Usuario</th>
+                        <th>Nombre</th>
+                        <th>Email</th>
+                        <th>Grupo</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for employee in employees %}
+                        <tr>
+                            <td><strong>{{ employee.username }}</strong></td>
+                            <td>{{ employee.get_full_name|default:"N/A" }}</td>
+                            <td>{{ employee.email|default:"N/A" }}</td>
+                            <td>
+                                {% for group in employee.groups.all %}
+                                    <span class="badge bg-primary">{{ group.name }}</span>{% if not forloop.last %} {% endif %}
+                                {% endfor %}
+                            </td>
+                            <td>
+                                {% if employee.is_active %}
+                                    <span class="badge bg-success">Activo</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Inactivo</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <!-- Columna de ACCIONES: Botón de Activar/Desactivar -->
+                                <form method="post" action="{% url 'employee_toggle_status' employee.pk %}" style="display: inline;">
+                                    {% csrf_token %}
+
+                                    {% if employee.is_active %}
+                                        <button type="submit" class="btn btn-warning btn-sm"
+                                                onclick="return confirm('¿Estás seguro de que quieres DESACTIVAR a este usuario? No podrá iniciar sesión.')">
+                                            Desactivar
+                                        </button>
+                                    {% else %}
+                                        <button type="submit" class="btn btn-success btn-sm"
+                                                onclick="return confirm('¿Estás seguro de que quieres ACTIVAR a este usuario? Podrá iniciar sesión de nuevo.')">
+                                            Activar
+                                        </button>
+                                    {% endif %}
+                                </form>
+
+                                <!-- Aquí podríamos añadir un botón de "Editar" en el futuro -->
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">No hay empleados registrados en el sistema.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

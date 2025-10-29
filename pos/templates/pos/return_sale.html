@@ -1,0 +1,64 @@
+{% extends 'pos/vendedor_base.html' %}
+{% block main_content %}
+    <h2>Proceso de Devolución</h2>
+    
+    <!-- Formulario de Búsqueda -->
+    <form method="get" class="row g-3 align-items-end mb-4">
+        <div class="col-auto">
+            <label for="sale_id">Buscar por ID de Venta:</label>
+            <input type="number" name="sale_id" class="form-control" required>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Buscar Venta</button>
+        </div>
+    </form>
+
+    <!-- Mensajes de error -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-danger">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Detalles de la Venta Encontrada -->
+    {% if sale %}
+        <div class="card">
+            <div class="card-header">
+                Detalles de la Venta #{{ sale.id }}
+            </div>
+            <div class="card-body">
+                <p><strong>Fecha:</strong> {{ sale.created_at }}<br>
+                   <strong>Cliente:</strong> {{ sale.customer|default:"Público General" }}</p>
+                
+                <form method="post" action="{% url 'process_return' sale.id %}">
+                    {% csrf_token %}
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Cant. Vendida</th>
+                                <th>Cant. a Devolver</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in sale.items.all %}
+                                <tr>
+                                    <td>{{ item.product.name }}</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td>
+                                        <input type="number" name="item_{{ item.id }}" class="form-control" value="0" min="0" max="{{ item.quantity }}">
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <div class="mb-3">
+                        <label for="reason">Motivo de la Devolución (opcional):</label>
+                        <textarea name="reason" class="form-control" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-warning">Procesar Devolución</button>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

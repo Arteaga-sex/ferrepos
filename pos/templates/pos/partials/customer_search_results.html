@@ -1,0 +1,17 @@
+{# pos/templates/pos/partials/customer_search_results.html #}
+
+<div class="list-group mt-2">
+    {% for customer in customers %}
+        <button
+            type="button"
+            class="list-group-item list-group-item-action"
+            hx-post="{% url 'select_customer' customer.id %}"
+            hx-target="#selected-customer"
+            hx-swap="innerHTML"
+            hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+
+            {{ customer.name }}
+            {% if customer.tax_id %}<small class="text-muted"> ({{ customer.tax_id }})</small>{% endif %}
+        </button>
+    {% endfor %}
+</div>

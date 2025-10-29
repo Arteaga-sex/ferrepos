@@ -1,0 +1,92 @@
+{% extends 'pos/vendedor_base.html' %}
+
+{% block title %}Cierre de Turno - FerrePOS{% endblock %}
+
+{% block main_content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <h3 class="mb-0">Resumen y Cierre de Turno</h3>
+            </div>
+            <div class="card-body">
+
+                <h4 class="card-title">Resumen del Turno</h4>
+                <ul class="list-group list-group-flush mb-4">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Fondo Inicial:</span>
+                        <strong>${{ session.starting_balance|floatformat:2 }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>+ Ventas en Efectivo:</span>
+                        <strong>${{ cash_sales_amount|floatformat:2 }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between bg-light">
+                        <span>Total Esperado en Caja:</span>
+                        <strong class="fs-5 text-success" id="expected-balance">${{ expected_balance|floatformat:2 }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between text-muted">
+                        <small>Ventas con Tarjeta (Referencia):</small>
+                        <small>${{ card_sales_amount|floatformat:2 }}</small>
+                    </li>
+                </ul>
+
+                <hr>
+
+                <h4 class="card-title mt-4">Confirmar Cierre</h4>
+                <form method="post" id="close-session-form">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_ending_balance" class="form-label">Monto Contado en Caja (Efectivo):</label>
+                        <input type="number" name="ending_balance" class="form-control form-control-lg" id="id_ending_balance" step="0.01" required autofocus>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_notes" class="form-label">Notas (Opcional):</label>
+                        <textarea name="notes" id="id_notes" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-danger btn-lg">Confirmar y Cerrar Turno</button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById('close-session-form');
+    const expectedBalanceSpan = document.getElementById('expected-balance');
+    const countedAmountInput = document.getElementById('id_ending_balance');
+
+    form.addEventListener('submit', function(event) {
+        // Obtenemos los valores numéricos
+        const expected = parseFloat(expectedBalanceSpan.textContent.replace(/[$,]/g, ''));
+        const counted = parseFloat(countedAmountInput.value);
+
+        if (isNaN(expected) || isNaN(counted)) {
+            alert('Error: Por favor, ingrese un monto contado válido.');
+            event.preventDefault(); // Detiene el envío
+            return;
+        }
+
+        // Comparamos los montos. Usamos una pequeña tolerancia para errores de decimales.
+        if (Math.abs(counted - expected) > 0.001) {
+
+            // --- ¡LÓGICA CAMBIADA! ---
+            // 1. Siempre detenemos el envío del formulario.
+            event.preventDefault();
+
+            // 2. Mostramos un mensaje de error claro, sin opciones.
+            alert(`Error: El monto contado ($${counted.toFixed(2)}) no coincide con el total esperado en caja ($${expected.toFixed(2)}). Por favor, verifique el conteo.`);
+
+            // 3. Ponemos el foco de nuevo en el campo para que el usuario lo corrija.
+            countedAmountInput.focus();
+            countedAmountInput.select(); // Selecciona el texto para que sea fácil de borrar
+
+        }
+        // Si la diferencia es cero (o muy cercana a cero), no hacemos nada
+        // y dejamos que el formulario se envíe normalmente.
+    });
+</script>
+{% endblock %}

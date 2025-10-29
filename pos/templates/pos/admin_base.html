@@ -1,0 +1,35 @@
+{% extends 'pos/base.html' %}
+
+{% block content %}
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'dashboard' %}">FerrePOS Admin</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a></li>
+
+                    <!-- GESTIÓN DE INVENTARIO -->
+                    <li class="nav-item"><a class="nav-link" href="{% url 'product_list' %}">Inventario</a></li>
+
+                    <!-- GESTIÓN DE PERSONAL -->
+                    <li class="nav-item"><a class="nav-link" href="{% url 'employee_list' %}">Personal</a></li>
+
+                    <!-- REPORTES DE VENTA -->
+                    <li class="nav-item"><a class="nav-link" href="{% url 'sales_report' %}">Reporte de Ventas</a></li>
+                </ul>
+                <span class="navbar-text me-3">
+                    Bienvenido, {{ user.username }}
+                </span>
+                <form action="{% url 'logout' %}" method="post" class="d-flex">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-light btn-sm">Cerrar Sesión</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% block main_content %}{% endblock %}
+    </main>
+{% endblock %}
+    

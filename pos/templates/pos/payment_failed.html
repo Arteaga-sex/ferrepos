@@ -1,0 +1,14 @@
+{% extends 'pos/vendedor_base.html' %}
+{% block main_content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card text-center border-danger">
+            <div class="card-header bg-danger text-white"><h3>Pago Rechazado</h3></div>
+            <div class="card-body">
+                <p>La transacción ha sido rechazada porque el monto total de la compra supera el límite de la tarjeta.</p>
+                <a href="{% url 'pos_main' %}" class="btn btn-primary">Volver al Carrito</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
